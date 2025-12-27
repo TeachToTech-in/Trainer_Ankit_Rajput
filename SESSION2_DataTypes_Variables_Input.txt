@@ -1,0 +1,400 @@
+SESSION 2 – Data Types, Variables & Input (Java)
+
+Objective:
+Understand:
+- How data is stored in memory
+- How Java types data (primitive vs reference)
+- How variables behave (declaration, scope, naming, initialization)
+- How conversions work (implicit/explicit casting, overflow, precision loss)
+- How to take input from users using Scanner reliably
+
+------------------------------------------------------------
+1) Primitive Data Types & Memory Size
+
+What “primitive” means:
+A primitive type is a basic built-in type that stores the actual value directly (not a reference to an object).
+
+Java’s 8 Primitive Types (sizes are fixed across platforms for most primitives):
+
+Integer types (why we have more val in negative range) signed : 1s, 2s comp, unsigned :
+- byte  -> 8-bit   -> range: -128 to 127
+- short -> 16-bit  -> range: -32,768 to 32,767
+- int   -> 32-bit  -> range: -2,147,483,648 to 2,147,483,647
+- long  -> 64-bit  -> range: -9,223,372,036,854,775,808 to 9,223,372,036,854,775,807
+
+Floating-point types (digital elec dependency)
+- float  -> 32-bit -> ~6–7 decimal digits precision
+- double -> 64-bit -> ~15–16 decimal digits precision
+
+Character type
+- char -> 16-bit unsigned -> 0 to 65535 (stores UTF-16 code unit)
+
+Boolean type
+- boolean -> stores true/false
+  - Size is JVM-dependent (often 1 byte logically, but not guaranteed by language spec)
+
+Primitive type default values (in class fields)
+If declared as fields (not local variables), Java assigns defaults:
+- numeric (byte/short/int/long) -> 0
+- floating (float/double) -> 0.0
+- char -> ' '
+- boolean -> false
+
+NOTE: Local variables do NOT get defaults — you must initialize them before use.
+Example:
+    int x;
+    // System.out.println(x); // Compile-time error: variable x might not have been initialized
+
+Memory note (important)
+- Primitives store value
+- Memory for local primitives is typically on the stack
+- Fields of objects are stored inside the heap object
+
+------------------------------------------------------------
+2) Reference Variables (Objects, Arrays)
+
+What “reference type” means:
+A reference variable does not store the object itself.
+It stores a reference/address-like pointer to where the object exists in memory (heap).
+
+Examples of reference types:
+- Objects (e.g., String, Scanner, custom classes)
+- Arrays (e.g., int[], String[])
+- Collections (ArrayList, HashMap, etc.)
+
+Example:
+    String name = new String("Ankit"); // name holds a reference to the String object
+    int[] nums = new int[5];           // nums holds a reference to array object
+
+Stack vs Heap (simple view)
+- Stack: local variables + references
+- Heap: actual objects and arrays
+
+Example:
+    int a = 10;        // stack stores 10
+    int[] arr = {1,2}; // stack stores ref; heap stores array [1,2]
+
+Null reference
+A reference can point to nothing:
+    String s = null;
+    // s.length(); // NullPointerException
+
+Arrays are objects
+Arrays are reference types and have properties:
+    int[] a = new int[3];
+    System.out.println(a.length); // 3
+
+------------------------------------------------------------
+3) Variable Declaration Rules & Naming Conventions
+
+Variable categories in Java
+1. Local variables (inside methods/blocks)
+2. Instance variables (fields in objects)
+3. Static variables (class-level fields)
+
+Declaration rules
+Valid:
+    int age;
+    int age = 25;
+    int a=1, b=2, c=3;
+    final double PI = 3.14159;
+
+Invalid:
+    int 2age;     // cannot start with digit
+    int class;    // reserved keyword
+
+Naming rules (why we dont use number in beg)
+A variable name can contain:
+- letters, _, $
+- cannot start with a digit
+- cannot be a Java keyword
+
+Naming conventions (industry standard) (best practices)
+- camelCase for variables/methods: employeeSalary, totalMarks
+- UPPER_SNAKE_CASE for constants: MAX_USERS
+- Names should be meaningful:
+  - studentCount
+  - avoid unclear names like x1, temp2 unless truly temporary
+
+Scope & lifetime
+Scope = where you can access it.
+Example:
+    {
+        int x = 10;
+    }
+    // x not accessible here
+
+Loop scope:
+    for (int i = 0; i < 5; i++) { }
+    // i not accessible here
+
+------------------------------------------------------------
+4) Type Casting (Implicit & Explicit)
+
+What is type casting?
+Converting a value from one type to another.
+
+A) Implicit casting (Widening)
+Happens automatically when converting smaller -> larger type.
+Order:
+- byte -> short -> int -> long -> float -> double
+- char -> int -> long -> float -> double
+
+Example:
+    int x = 10;
+    double y = x; // widening: int -> double (safe)
+
+B) Explicit casting (Narrowing)
+Required when converting larger -> smaller type.
+Example:
+    double d = 9.78;
+    int x = (int) d; // explicit cast needed
+    System.out.println(x); // 9 (fraction truncated)
+
+Numeric promotion rules (common exam/interview area)
+When you do arithmetic with types smaller than int (byte, short, char), Java promotes them to int automatically.
+Example:
+    byte a = 10;
+    byte b = 20;
+    // byte c = a + b; // error: result is int
+    byte c = (byte)(a + b); // explicit cast
+
+Casting with char
+Example:
+    char ch = 'A';      // 65
+    int code = ch;      // 65
+    char ch2 = (char) (code + 1); // 'B'
+
+boolean casting?
+You cannot cast boolean to numeric or vice versa in Java.
+    // int x = (int) true; // not allowed
+
+------------------------------------------------------------
+5) Data Loss During Narrowing Conversion
+
+Narrowing can lose data in multiple ways:
+
+1) Truncation (decimal loss)
+Example:
+    double d = 99.99;
+    int x = (int) d; // 99
+
+2) Overflow / wrap-around (range loss)
+Example:
+    int x = 260;
+    byte b = (byte) x;
+    System.out.println(b); // 4 (because 260 mod 256 = 4)
+
+3) Precision loss with float
+Even widening may lose precision when converting large integers to float.
+Example:
+    int big = 16_777_217; // 2^24 + 1
+    float f = big;
+    System.out.println(f); // may print 16777216 due to float precision limit
+
+4) char narrowing confusion
+Example:
+    int val = 70000;
+    char c = (char) val; // wraps within 0..65535
+
+Best practice: choose correct type early
+- Use int for normal counts
+- Use long for large counts/time in ms
+- Use double for decimals (but not money)
+- Use BigDecimal for money/financial calculations
+
+------------------------------------------------------------
+6) Using Scanner for Real-World Inputs
+
+Scanner basics
+Scanner class help reads input from a source (commonly System.in).
+
+Example:
+    import java.util.Scanner;
+
+    public class Main {
+        public static void main(String[] args) {
+            Scanner sc = new Scanner(System.in);
+            System.out.print("Enter your age: ");
+            int age = sc.nextInt();
+            System.out.println("Age = " + age);
+            sc.close();
+        }
+    }
+
+Common Scanner methods
+- nextInt() -> reads integer
+- nextLong(), nextDouble(), nextFloat()
+- next() -> reads one token (word)
+- nextLine() -> reads entire line (including spaces)
+
+Biggest Scanner pitfall: nextInt() + nextLine()
+After nextInt(), the newline is still in the buffer. So nextLine() reads it immediately.
+Problem:
+    int age = sc.nextInt();
+    String name = sc.nextLine(); // reads leftover newline => empty string
+
+Fix:
+    int age = sc.nextInt();
+    sc.nextLine(); // consume newline
+    String name = sc.nextLine();
+
+Taking real-world inputs (name, city, salary, etc.)
+Example:
+    System.out.print("Enter full name: ");
+    String fullName = sc.nextLine();
+
+    System.out.print("Enter salary: ");
+    double salary = sc.nextDouble();
+
+    System.out.print("Are you employed? (true/false): ");
+    boolean employed = sc.nextBoolean();
+
+Input validation (must-have in real apps)
+Scanner throws input mismatch errors if type doesn’t match.
+Safer approach using hasNextInt():
+    System.out.print("Enter age: ");
+    while (!sc.hasNextInt()) {
+        System.out.println("Invalid input. Please enter an integer.");
+        sc.next(); // discard invalid token
+    }
+    int age = sc.nextInt();
+
+Using delimiter (advanced)
+Scanner splits input by whitespace by default. You can change it:
+    sc.useDelimiter(","); // now separates by commas
+
+Reading a full line and parsing manually (robust approach)
+Often the best method for real apps:
+    System.out.print("Enter age: ");
+    int age = Integer.parseInt(sc.nextLine().trim());
+
+Why this is powerful:
+- Avoids nextInt() newline bugs
+- Gives you more control
+- Easy validation and trimming
+
+Putting it all together: Mini Program
+
+    import java.util.Scanner;
+
+    public class UserProfile {
+        public static void main(String[] args) {
+            Scanner sc = new Scanner(System.in);
+
+            System.out.print("Enter full name: ");
+            String name = sc.nextLine();
+
+            int age;
+            while (true) {
+                System.out.print("Enter age: ");
+                String input = sc.nextLine().trim();
+                try {
+                    age = Integer.parseInt(input);
+                    if (age < 0) {
+                        System.out.println("Age cannot be negative.");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Please enter a valid integer age.");
+                }
+            }
+
+            System.out.print("Enter monthly salary: ");
+            double salary = Double.parseDouble(sc.nextLine().trim());
+
+            System.out.println("
+--- Profile Summary ---");
+            System.out.println("Name   : " + name);
+            System.out.println("Age    : " + age);
+            System.out.println("Salary : " + salary);
+
+            sc.close();
+        }
+    }
+
+------------------------------------------------------------
+Extra: Meaning of “Range” (as explained)
+
+“Range” means the minimum and maximum values a data type can store in memory.
+Because each primitive type has a fixed number of bits, it can represent only a limited set of values.
+
+Why does range exist?
+Computers store numbers in binary (0/1).
+- If a type has N bits, it can make 2^N different patterns.
+- Those patterns are used to represent numbers.
+
+Range for signed integer types (byte, short, int, long)
+Most integer types in Java are signed.
+For a signed integer with N bits, the range is:
+    -2^(N-1) to 2^(N-1) - 1
+
+Example: byte (8 bits)
+    -2^7 to 2^7 - 1 = -128 to 127
+
+Example: int (32 bits)
+    -2^31 to 2^31 - 1 = -2,147,483,648 to 2,147,483,647
+
+Range for char (unsigned)
+char in Java is unsigned 16-bit.
+For an unsigned type with N bits, range is:
+    0 to 2^N - 1
+
+Example: char (16 bits)
+    0 to 2^16 - 1 = 0 to 65535
+
+What happens if you go out of range? (Overflow)
+If you try to store a value outside the range, Java wraps around.
+Example:
+    byte b = 127;
+    b++;
+    System.out.println(b); // -128
+
+Quick intuition
+- More bits = bigger range
+
+Quick reference
+- byte: -128 to 127
+- short: -32,768 to 32,767
+- int: -2,147,483,648 to 2,147,483,647
+- long: -9,223,372,036,854,775,808 to 9,223,372,036,854,775,807
+- char: 0 to 65,535
+
+
+
+
+class Solution {
+    public int reverse(int x) {
+        long ans = 0;
+        boolean isNegative = false;
+        if(x < 0){
+            isNegative = true;
+            x = -1*x;
+        }
+
+        while(x > 0){
+            ans = (ans * 10) + (x % 10);
+            x = x / 10;
+        }
+        
+        if(ans > (Math.pow(2,31)-1)) return 0;
+
+        return isNegative ? (int)ans*-1 : (int)ans;
+    }
+}
+
+
+
+class Solution {
+    public boolean isPalindrome(int x) {
+        long ans = 0;
+        int inputValue = x;
+        while(x > 0){
+            ans = (ans * 10) + (x % 10);
+            x = x / 10;
+        }
+        
+        return inputValue == ans;
+    }
+}

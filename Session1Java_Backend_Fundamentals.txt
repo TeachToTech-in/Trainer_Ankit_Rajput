@@ -1,0 +1,196 @@
+
+Session1 : JAVA BACKEND FUNDAMENTALS
+
+1. Evolution of Java and Backend Dominance
+Java was developed in the early 1990s by Sun Microsystems under the Green Project.
+It was officially released in 1995 as Java 1.0 with the goal of platform independence.
+Java gained massive enterprise adoption due to stability, backward compatibility,
+and strong performance.
+
+Key milestones:
+- 1995: Java 1.0 release
+- Early 2000s: J2EE adoption
+- 2006: OpenJDK open-sourced
+- 2017+: Faster releases, LTS versions (8, 11, 17, 21)
+
+Reasons Java dominates backend:
+- Platform independence
+- Mature ecosystem (Spring, Hibernate)
+- Strong performance (JIT + GC)
+- Enterprise stability
+- Large developer community
+
+--------------------------------------------------
+
+2. Platform Independence (Write Once, Run Anywhere)
+Java source code is compiled into bytecode, not machine code.
+The bytecode runs on the JVM, which is available for multiple OS platforms.
+
+Execution Flow:
+.java -> javac -> .class -> JVM -> OS
+
+Benefits:
+- Same program runs on Windows, Linux, macOS
+- Easy deployment across environments
+
+Example:
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello Java");
+    }
+}
+
+--------------------------------------------------
+
+3. Compiler vs Interpreter
+
+Compiler:
+- Converts entire source code before execution
+- Example: javac
+- Faster execution
+
+Interpreter:
+- Executes line by line at runtime
+- Slower but flexible
+
+Java uses a hybrid approach:
+- Compiler creates bytecode
+- JVM interprets and JIT-compiles hot code
+
+--------------------------------------------------
+
+4. JVM, JRE, JDK
+
+JVM (Java Virtual Machine):
+- Executes bytecode
+- Manages memory, GC, threads
+- Components: Class Loader, Heap, Stack, Execution Engine
+
+JRE (Java Runtime Environment):
+- JVM + core libraries
+- Used to run Java programs
+
+JDK (Java Development Kit):
+- JRE + development tools
+- Includes javac, java, jar, javadoc
+
+--------------------------------------------------
+
+5. Java Execution Flow (Internal Working)
+
+Steps:
+1. Write source code (.java)
+2. Compile using javac
+3. Bytecode (.class) generated
+4. JVM loads and verifies bytecode
+5. Interpreter/JIT executes code
+6. OS handles system-level tasks
+
+--------------------------------------------------
+
+6. Structure of a Java Program
+
+Order:
+1. Package declaration
+2. Imports
+3. Class definition
+4. Fields
+5. Constructor
+6. Methods
+7. main() method
+
+Example:
+package com.example;
+
+public class Sample {
+    private String name;
+
+    public Sample(String name) {
+        this.name = name;
+    }
+
+    public static void main(String[] args) {
+        Sample s = new Sample("Java");
+        System.out.println("Hello " + s.name);
+    }
+}
+
+--------------------------------------------------
+
+7. Role of main() Method
+
+Signature:
+public static void main(String[] args)
+
+Meaning:
+public  -> accessible to JVM
+static  -> no object required
+void    -> no return value
+args    -> command-line arguments
+
+Example:
+java Program Hello
+
+--------------------------------------------------
+
+8. Command-Line vs IDE Execution
+
+Command-Line:
+- Transparent and production-like
+- Requires manual commands
+
+IDE:
+- Faster development
+- Debugging and refactoring
+- May hide configuration issues
+
+Best Practice:
+- Develop in IDE
+- Build using Maven/Gradle
+- Validate using command-line builds
+
+
+
+HW : note all reserved keywords used in java
+
+
+
+
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer,Integer> map =  new HashMap<>();
+        for(int i=0 ; i<nums.length; i++){
+            int diff = target - nums[i];
+            if(map.containsKey(diff)){
+                return new int[]{map.get(diff),i};
+            }else{
+                map.put(nums[i],i);
+            }
+        }
+
+        return new int[]{-1,-1};
+    }
+}
+
+
+
+
+class Solution {
+    public int addDigits(int num) {
+        if(num < 10){
+            return num;
+        }
+
+        while(num > 9){
+            int a = 0;
+                while(num > 0){
+                int temp = num % 10;
+                a = a + temp;
+                num = num/10;
+            }
+            num = a;
+        }
+
+        return num;
+    }
+}

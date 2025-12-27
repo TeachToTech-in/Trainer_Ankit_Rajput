@@ -1,0 +1,323 @@
+Session 4: Decision-Making Logic in Java (Real Program Flow)
+
+Objective
+Teach students to implement decision-making in Java programs using if, if–else, nested if, else-if ladder, and switch-case, including menu-driven programs and how to avoid switch fall-through errors.
+
+1) if, if–else, and Nested if
+
+1.1 if (single condition)
+Use when you want to run a block only if a condition is true.
+
+Example:
+  int age = 17;
+
+  if (age >= 18) {
+      System.out.println("Eligible to vote");
+  }
+
+Key points
+- Condition must be boolean (Java does not allow if (5) like some languages).
+- Use braces {} even for single-line blocks (best practice).
+
+1.2 if–else (two-way decision)
+Use when you have exactly two paths.
+
+Example:
+  int marks = 38;
+
+  if (marks >= 40) {
+      System.out.println("Pass");
+  } else {
+      System.out.println("Fail");
+  }
+
+1.3 Nested if (decision inside a decision)
+Use when the second decision depends on the first.
+
+Example:
+  int age = 20;
+  boolean hasId = true;
+
+  if (age >= 18) {
+      if (hasId) {
+          System.out.println("Allowed entry");
+      } else {
+          System.out.println("Bring ID");
+      }
+  } else {
+      System.out.println("Underage");
+  }
+
+Tip: If nesting gets deep, refactor using logical operators or early returns.
+
+2) else-if Ladder (multiple conditions)
+
+Use when you need to check multiple mutually exclusive conditions in order.
+
+Example:
+  int score = 82;
+
+  if (score >= 90) {
+      System.out.println("Grade A");
+  } else if (score >= 75) {
+      System.out.println("Grade B");
+  } else if (score >= 60) {
+      System.out.println("Grade C");
+  } else {
+      System.out.println("Grade D");
+  }
+
+Important behavior
+- Only the first true condition runs.
+- Order matters (put stricter/higher conditions first).
+
+Common mistake (wrong order):
+  // score 82 will match >= 60 first and never reach >= 75
+  if (score >= 60) { ... }
+  else if (score >= 75) { ... }
+
+3) switch-case Usage in Java
+
+Use switch when you compare one variable/expression against multiple fixed values.
+
+3.1 Classic switch (Java 8+)
+Works well with int, char, String, and enums.
+
+Example:
+  int day = 3;
+
+  switch (day) {
+      case 1:
+          System.out.println("Monday");
+          break;
+      case 2:
+          System.out.println("Tuesday");
+          break;
+      case 3:
+          System.out.println("Wednesday");
+          break;
+      default:
+          System.out.println("Invalid day");
+  }
+
+When to prefer switch over else-if
+- Many discrete values (menu options, commands)
+- Cleaner than long ladders like if (x==1) ... else if (x==2) ...
+
+3.2 Modern switch (Java 14+ style — optional enhancement)
+If your course allows newer Java, you can teach switch expressions.
+
+Example:
+  int day = 3;
+
+  String name = switch (day) {
+      case 1 -> "Monday";
+      case 2 -> "Tuesday";
+      case 3 -> "Wednesday";
+      default -> "Invalid";
+  };
+
+  System.out.println(name);
+
+Benefits:
+- No break needed
+- Produces a value cleanly
+
+4) Menu-Driven Logic Examples (Practical Programs)
+
+Menu-driven programs are a great way to practice decision logic, loops, and input handling.
+
+Example 1: Simple Calculator Menu (switch-case)
+
+import java.util.Scanner;
+
+public class MenuCalculator {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("=== Calculator Menu ===");
+        System.out.println("1. Add");
+        System.out.println("2. Subtract");
+        System.out.println("3. Multiply");
+        System.out.println("4. Divide");
+        System.out.print("Choose option: ");
+
+        int choice = sc.nextInt();
+
+        System.out.print("Enter first number: ");
+        double a = sc.nextDouble();
+        System.out.print("Enter second number: ");
+        double b = sc.nextDouble();
+
+        switch (choice) {
+            case 1:
+                System.out.println("Result = " + (a + b));
+                break;
+            case 2:
+                System.out.println("Result = " + (a - b));
+                break;
+            case 3:
+                System.out.println("Result = " + (a * b));
+                break;
+            case 4:
+                if (b != 0) {
+                    System.out.println("Result = " + (a / b));
+                } else {
+                    System.out.println("Cannot divide by zero!");
+                }
+                break;
+            default:
+                System.out.println("Invalid option!");
+        }
+
+        sc.close();
+    }
+}
+
+What this teaches
+- switch for option handling
+- nested if for divide-by-zero validation
+- default case for invalid input
+
+Example 2: Repeating Menu Until Exit (loop + switch)
+
+import java.util.Scanner;
+
+public class MenuLoopExample {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("
+=== Menu ===");
+            System.out.println("1. Say Hello");
+            System.out.println("2. Show Square");
+            System.out.println("3. Exit");
+            System.out.print("Choose: ");
+
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.println("Hello!");
+                    break;
+                case 2:
+                    System.out.print("Enter number: ");
+                    int n = sc.nextInt();
+                    System.out.println("Square = " + (n * n));
+                    break;
+                case 3:
+                    System.out.println("Goodbye!");
+                    break;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        } while (choice != 3);
+
+        sc.close();
+    }
+}
+
+This is closer to real programs: menus usually repeat.
+
+5) Avoiding Fall-Through Errors (Switch Pitfall)
+
+5.1 What is fall-through?
+If you forget break, Java will continue executing the next case(s).
+
+Example:
+  int x = 2;
+
+  switch (x) {
+      case 1:
+          System.out.println("One");
+      case 2:
+          System.out.println("Two");
+      case 3:
+          System.out.println("Three");
+  }
+
+Output:
+  Two
+  Three
+
+Because case 2 runs and then it “falls through” to case 3.
+
+5.2 How to prevent fall-through (best practice)
+Always add break in each case unless you intentionally want fall-through.
+
+Example:
+  switch (x) {
+      case 1:
+          System.out.println("One");
+          break;
+      case 2:
+          System.out.println("Two");
+          break;
+      case 3:
+          System.out.println("Three");
+          break;
+      default:
+          System.out.println("Invalid");
+  }
+
+5.3 Intentional fall-through (valid use)
+Sometimes multiple values should share the same logic.
+
+Example:
+  char grade = 'B';
+
+  switch (grade) {
+      case 'A':
+      case 'B':
+      case 'C':
+          System.out.println("Pass");
+          break;
+      case 'D':
+      case 'F':
+          System.out.println("Fail");
+          break;
+      default:
+          System.out.println("Invalid grade");
+  }
+
+Teach students: fall-through is only good when clearly grouped.
+
+Quick Comparison: else-if ladder vs switch
+
+Use else-if when:
+- Conditions are ranges (e.g., marks >= 75)
+- Complex boolean expressions needed (age >= 18 && hasId)
+
+Use switch when:
+- One variable equals many fixed values (menu options, command codes, days)
+
+Mini Practice (Java)
+
+A) Output prediction
+1) What prints?
+  int x = 5;
+  if (x > 3) System.out.println("A");
+  else System.out.println("B");
+
+2) What prints?
+  int day = 2;
+  switch (day) {
+      case 1: System.out.println("Mon");
+      case 2: System.out.println("Tue");
+      case 3: System.out.println("Wed");
+  }
+
+B) Write code snippets
+1) Check if a number is positive, negative, or zero (else-if ladder)
+2) Menu: 1) Area of circle 2) Area of rectangle 3) Exit (switch + loop)
+
+C) Debug task
+Fix fall-through in this program:
+  switch (choice) {
+      case 1: System.out.println("Add");
+      case 2: System.out.println("Sub");
+      default: System.out.println("Done");
+  }
+

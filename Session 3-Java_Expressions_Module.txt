@@ -1,0 +1,238 @@
+Java-Only Module: Writing Logical & Mathematical Expressions
+
+Objective
+Enable students to correctly write, read, and debug mathematical and logical expressions in Java, using correct operators and understanding short-circuiting, unary updates (++/--), ternary (?:), precedence, and evaluation order.
+
+1) Arithmetic & Relational Operators (Java)
+
+1.1 Arithmetic Operators
+Used for numeric computation:
+- + addition
+- - subtraction
+- * multiplication
+- / division
+- % remainder (modulus)
+
+Key Java behaviors to teach
+- Integer division truncates
+  Example:
+    int a = 10, b = 3;
+    System.out.println(a / b);   // 3
+    System.out.println(a % b);   // 1
+
+- Floating-point division keeps decimals
+  Example:
+    double x = 10, y = 3;
+    System.out.println(x / y);   // 3.3333333333333335
+
+- String + number becomes concatenation
+  Example:
+    System.out.println("Sum = " + 10 + 5);   // "Sum = 105"
+    System.out.println("Sum = " + (10 + 5)); // "Sum = 15"
+
+1.2 Relational Operators
+These compare values and return boolean:
+- == equal to
+- != not equal to
+- <, <=, >, >=
+
+Example:
+  int marks = 72;
+  boolean passed = marks >= 40; // true
+  boolean top = marks > 90;     // false
+
+Java-specific pitfall: == vs .equals() for Strings
+- == compares references (memory identity)
+- .equals() compares content
+
+Example:
+  String s1 = new String("hi");
+  String s2 = new String("hi");
+  System.out.println(s1 == s2);       // false
+  System.out.println(s1.equals(s2));  // true
+
+2) Logical Operators & Short-Circuiting (Java)
+
+2.1 Logical Operators
+- && AND (short-circuit)
+- || OR (short-circuit)
+- ! NOT
+
+Example:
+  int age = 19;
+  boolean hasId = true;
+  boolean canEnter = (age >= 18) && hasId;  // true
+
+2.2 Short-circuiting
+Java evaluates && and || left to right and stops early:
+- In A && B, if A is false, B is not evaluated.
+- In A || B, if A is true, B is not evaluated.
+
+Prevent exceptions using short-circuiting:
+  int b = 0;
+  if (b != 0 && (10 / b) > 2) {
+      System.out.println("Safe!");
+  }
+
+2.3 Difference between && vs & (and || vs |)
+- && / || => short-circuit
+- &  / |  => always evaluate both sides (even for boolean)
+
+Example (conceptual):
+  boolean result1 = false && expensiveCheck(); // expensiveCheck not called
+  boolean result2 = false &  expensiveCheck(); // expensiveCheck IS called
+
+3) Unary Operators (++ and --) in Java
+
+3.1 Pre vs Post
+- ++x (pre-increment): increments first, then uses value
+- x++ (post-increment): uses value first, then increments
+
+Example:
+  int x = 5;
+  int a = ++x; // x=6, a=6
+
+  int y = 5;
+  int b = y++; // b=5, y=6
+
+3.2 Common confusion example
+  int x = 3;
+  int z = x++ + ++x;
+  System.out.println(x); // 5
+  System.out.println(z); // 8
+
+Evaluation (left-to-right):
+- x++ yields 3, then x becomes 4
+- ++x makes x 5, yields 5
+So z = 3 + 5 = 8
+
+Best practice: avoid multiple increments in one expression—split into steps for clarity.
+
+4) Ternary Operator ?: (Java)
+
+4.1 Basic form
+  condition ? valueIfTrue : valueIfFalse
+
+Example:
+  int marks = 62;
+  String status = (marks >= 40) ? "Pass" : "Fail";
+
+4.2 Slightly advanced (still readable)
+  int n = 7;
+  String type = (n % 2 == 0) ? "Even" : "Odd";
+
+4.3 Nested ternary (use sparingly)
+  int marks = 81;
+  String grade =
+          (marks >= 90) ? "A" :
+          (marks >= 75) ? "B" :
+          (marks >= 60) ? "C" : "D";
+
+Rule: If nested ternary hurts readability, use if-else.
+
+5) Operator Precedence & Evaluation Order (Java)
+
+5.1 Precedence (what binds first)
+Simplified order:
+1. Unary: !, ++, --, unary +, -
+2. Multiplicative: *, /, %
+3. Additive: +, -
+4. Relational: <, <=, >, >=
+5. Equality: ==, !=
+6. AND: &&
+7. OR: ||
+8. Ternary: ?: 
+9. Assignment: =, +=, -=, ...
+
+Example:
+  boolean ans = 3 + 2 * 4 > 10 && !false;
+Steps:
+- 2*4 = 8
+- 3+8 = 11
+- 11 > 10 => true
+- !false => true
+- true && true => true
+
+Encourage parentheses for readability:
+  boolean ans = ((3 + (2 * 4)) > 10) && (!false);
+
+5.2 Java evaluation order
+In Java, operands are evaluated left-to-right.
+Example:
+  int i = 1;
+  int r = i++ + i++;
+  System.out.println(i); // 3
+  System.out.println(r); // 3  (1 + 2)
+
+Note: even though this is defined in Java, it’s poor style—prefer readability.
+
+Classroom Mini-Practice (Java)
+
+A) Predict the output
+  System.out.println(7 + 3 * 2);
+  System.out.println(10 / 4 + 1);
+  System.out.println(5 > 3 && 2 > 4);
+  System.out.println(!(4 == 4) || (2 < 5));
+
+B) Fix the bug
+  if (x = 10 && y > 5) { }
+Fix (one likely intent):
+  if (x == 10 && y > 5) { }
+
+C) Write expressions
+1. Age is between 18 and 60 inclusive:
+  age >= 18 && age <= 60
+
+2. Divisible by 3 or 5 but not both (XOR):
+  (n % 3 == 0) ^ (n % 5 == 0)
+
+3. Username not empty and password length >= 8:
+  !username.isEmpty() && password.length() >= 8
+
+D) Short-circuit reasoning
+  int x = 0;
+  boolean ok = (x != 0) && (10 / x > 1);
+  System.out.println(ok);
+Output: false (no exception because 10/x never runs)
+
+Teaching Tips (Java Best Practices)
+- Prefer && / || for conditions (short-circuit safety).
+- Use parentheses when mixing && and ||.
+- Avoid side effects (++ and state-changing method calls) inside complex boolean expressions.
+- Use .equals() for object content comparisons (especially String).
+
+
+
+
+class Solution {
+    public int singleNumber(int[] nums) {
+        int ans = 0;
+        for(int i : nums){
+            ans = ans ^ i;
+        }
+
+        return ans;
+    }
+}
+
+
+
+
+
+
+class Solution {
+    public int[] plusOne(int[] digits) {
+        for(int i = digits.length-1; i>=0; i--){
+            if(digits[i] < 9){
+                digits[i]++;
+                return digits;
+            }else{
+                digits[i] = 0;
+            }
+        }
+
+        digits = new int[digits.length + 1];
+        digits[0] = 1;
+        return digits;
+    }
+}
