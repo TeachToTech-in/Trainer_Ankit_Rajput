@@ -424,3 +424,49 @@ Answers:
 3) matrix[r].length
 4) ArrayIndexOutOfBoundsException
 5) O(rows * cols)
+
+
+
+
+
+
+public int maxSubArray(int[] nums) { // kaden's algo
+        int max = nums[0];
+        int sum = 0;
+        for(int i=0; i<nums.length; i++){
+            sum += nums[i];
+            if(sum > max){
+                max = sum;
+            }
+
+            if(sum < 0){
+                sum = 0;
+            }
+        }
+
+        return max;
+    }
+
+
+ public int maxProfit(int[] prices) {
+        int min = prices[0];
+        int profit = 0;
+        for(int i : prices){
+            if(i < min){
+                min = i;
+            }
+
+            if(i > min){
+                int temp = i - min;
+                if(profit < temp){
+                    profit = temp;
+                }
+            }
+        }
+
+        return profit;
+    }
+
+
+
+
