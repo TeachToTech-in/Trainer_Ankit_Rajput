@@ -1,0 +1,297 @@
+SESSION 7 – Strings & StringBuilder
+
+Objective: Work with text data efficiently in Java—understand how String works, why immutability matters, performance implications of concatenation, and how to use StringBuilder for fast, mutable text operations.
+
+1) String Immutability
+What it means:
+A String object cannot be changed after it’s created. Any “modification” actually creates a new String.
+
+Why it matters:
+- Thread-safe by design.
+- Safe for caching & sharing (e.g., string literals reuse).
+- Potentially wasteful when repeatedly concatenating (creates many temporary objects).
+
+Example:
+```java
+String s = "Hello";
+s.concat(" World");        // returns a new String
+System.out.println(s);     // "Hello" (unchanged)
+
+s = s + " World";          // new object created
+System.out.println(s);     // "Hello World"
+```
+
+2) String Pool vs Heap
+String Pool:
+A special storage for string literals to avoid duplicates. Literal strings like "Java" are interned: multiple references point to the same object.
+
+Heap:
+All objects live on the heap. From Java 7 onward, the string pool also resides on the heap (historically, it was in PermGen).
+
+intern() method:
+- Returns a canonical (pooled) reference of a string.
+- Useful for deduping many identical strings (but use carefully—interning many unique strings increases memory pressure).
+
+Examples:
+```java
+String a = "Java";
+String b = "Java";
+System.out.println(a == b); // true (same pooled literal)
+
+String c = new String("Java");
+System.out.println(a == c); // false (different object)
+System.out.println(a.equals(c)); // true (same content)
+
+String d = c.intern();
+System.out.println(a == d); // true (canonical pooled ref)
+```
+
+3) Common String Methods (Most-Used Toolkit)
+Inspection
+```java
+s.length();     // number of UTF-16 code units
+s.isEmpty();    // length == 0
+s.isBlank();    // Java 11+: only whitespace?
+s.charAt(i);    // char at index
+s.codePointCount(0, s.length()); // Unicode-aware length
+```
+
+Search
+```java
+s.indexOf("ab");      // first occurrence
+s.lastIndexOf('x');   // last occurrence
+s.contains("Java");   // substring?
+s.startsWith("Mr.");  // prefix?
+s.endsWith(".com");   // suffix?
+```
+
+Transform
+```java
+s.toUpperCase(Locale.US);
+s.toLowerCase(Locale.US);
+s.trim();             // removes ASCII whitespace at ends
+s.strip();            // Java 11+: Unicode-aware whitespace
+s.replace("cat","dog");
+s.replaceAll("\\d+","<num>"); // regex-based
+```
+
+Split / Join
+```java
+String[] parts = s.split(",");     // regex split
+String joined = String.join("-", parts);
+```
+
+Substrings
+```java
+s.substring(5);       // from index 5 to end
+s.substring(5, 10);   // [5,10)
+```
+
+Conversion
+```java
+String.valueOf(42);   // "42"
+s.toCharArray();
+byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+```
+
+Formatting
+```java
+String msg = String.format("User %s has %d points", name, points);
+```
+
+Unicode note:
+`char` is 16-bit and may represent only part of some characters (surrogate pairs). Prefer `codePoint` APIs for robust Unicode handling.
+
+4) Performance Issue with Concatenation
+Problem:
+Concatenating strings in loops (+) creates many temporary objects due to immutability → O(n²) behavior in some patterns.
+
+Tip:
+The compiler uses StringBuilder for a single + expression, but not across iterations. In loops, explicitly use StringBuilder.
+
+Bad:
+```java
+String result = "";
+for (String w : words) {
+    result += w + ",";      // new String each iteration → slow
+}
+```
+
+Good:
+```java
+StringBuilder sb = new StringBuilder();
+for (String w : words) {
+    sb.append(w).append(",");
+}
+String result = sb.toString();
+```
+
+Micro-benchmark (illustrative):
+```java
+long start = System.nanoTime();
+String s = "";
+for (int i = 0; i < 10000; i++) s += i;
+long t1 = System.nanoTime() - start;
+
+start = System.nanoTime();
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 10000; i++) sb.append(i);
+String s2 = sb.toString();
+long t2 = System.nanoTime() - start;
+
+System.out.printf("Plus: %d ns, Builder: %d ns%n", t1, t2);
+```
+
+5) StringBuilder for Modification
+What it is:
+A mutable sequence of characters—ideal for accumulating or editing text.
+
+Key API:
+```java
+StringBuilder sb = new StringBuilder(256); // optional initial capacity
+sb.append("Hello");
+sb.append(' ').append("World").append(123);
+sb.insert(5, ", ");
+sb.delete(0, 2);
+sb.setCharAt(0, 'h');
+sb.reverse();
+int cap = sb.capacity();
+sb.ensureCapacity(1024);
+String s = sb.toString(); // snapshot as immutable String
+```
+
+StringBuilder vs StringBuffer:
+- StringBuilder – not synchronized, faster, use in single-threaded contexts (most cases).
+- StringBuffer – synchronized, thread-safe, slightly slower.
+
+6) Best Practices & Pitfalls
+- Use equals() for content comparison, not == (which compares references).
+- Use StringBuilder inside loops or heavy concatenation.
+- Provide Locale when changing case: toLowerCase(Locale.US).
+- Consider StringJoiner or String.join for clean joining.
+- For passwords/secret data, prefer char[] (you can zero it out) over String (immutable, lives until GC).
+- Use strip() (Java 11) for Unicode whitespace; trim() is ASCII-oriented.
+- Avoid excessive intern() on large, unique datasets—it stresses the pool and GC.
+- Be mindful of Unicode: length() ≠ number of human-perceived characters. Use codePoint APIs when needed.
+
+Historical note:
+In very old Java versions, substring() sometimes referenced the original char[]. Since modern Java (7+), substring() copies, avoiding accidental memory retention.
+
+7) Quick Comparisons
+String vs StringBuilder vs StringBuffer
+Type           | Mutable | Thread Safety     | Typical Use Case
+String         | No      | Implicitly safe   | Constants, keys, I/O, DTOs
+StringBuilder  | Yes     | Not thread-safe   | Fast concatenation in a single thread
+StringBuffer   | Yes     | Thread-safe (sync)| Legacy APIs or multi-threaded edits
+
+8) Hands-on Exercises
+1. Pool vs Heap:
+   Create `String a = "X"; String b = "X"; String c = new String("X");`
+   Print `a==b`, `a==c`, `a.equals(c)`, and `c.intern()==a`. Explain results.
+
+2. Safe compare:
+   Implement `static boolean safeEquals(String x, String y)` returning true if both null or equal.
+
+3. Normalize case:
+   Convert a list of emails to lowercase using `Locale.ROOT`. Why is locale important?
+
+4. Joiner:
+   Given `List<String> tags`, produce `"[tag1|tag2|tag3]"` using `StringJoiner`.
+
+5. Split & regex:
+   Split `"a1,b22,c333"` into letters only using regex.
+
+6. Unicode length:
+   Compute the number of code points in `"👨‍💻"` and compare with `.length()`.
+
+7. Performance demo:
+   Concatenate 20,000 numbers with `+` vs `StringBuilder` and measure times.
+
+8. Clean whitespace:
+   Compare `trim()` vs `strip()` with a string containing non‑breaking spaces (`\u00A0`).
+
+9. Builder editing:
+   Use `StringBuilder` to build `"Java>Strings>Builder"` then replace all `>` with `::` by editing in place.
+
+10. Password handling:
+    Accept a password as `char[]`, authenticate (mock), then overwrite the array with `'\0'`.
+
+9) Mini Quiz (Answers Hidden Below)
+1. Why is String immutable beneficial for the string pool?
+2. What does intern() return?
+3. Why can + in a loop be slow?
+4. When should you prefer StringBuffer over StringBuilder?
+5. What’s the difference between replace and replaceAll?
+
+Quiz Answers:
+1. Immutability allows safe sharing of a single instance across different references without risk of modification.
+2. The canonical pooled instance for the same content (shared literal or interned string).
+3. Each concatenation creates a new String, copying previous content—can lead to many temporary objects (O(n²)).
+4. In multi-threaded contexts where multiple threads mutate the same text buffer and you rely on synchronization.
+5. replace does literal replacement; replaceAll treats the first argument as a regex.
+
+10) Code Snippets You’ll Reuse
+Null-safe equals:
+```java
+static boolean safeEquals(String a, String b) {
+    return (a == b) || (a != null && a.equals(b));
+}
+```
+
+Locale-aware case:
+```java
+String lower = input.toLowerCase(Locale.ROOT);
+```
+
+Joiner:
+```java
+String joined = String.join("|", tags);
+```
+
+Unicode-aware count:
+```java
+int count = input.codePointCount(0, input.length());
+```
+
+Efficient builder usage:
+```java
+StringBuilder sb = new StringBuilder(Math.max(16, expectedSize));
+for (String part : parts) sb.append(part);
+String out = sb.toString();
+```
+
+Wrap-up & Next Steps
+- Turn this into a one-page cheat sheet (PDF/Docx) for your team.
+- Provide a starter JMH micro-benchmark to measure concat vs builder in your environment.
+- Add practice solutions for the exercises.
+
+
+
+
+public boolean isAnagram(String s, String t) {
+        if(s.length()!=t.length()) return false;
+        int[] alphabet = new int[26];
+
+        for(char c : s.toCharArray()) alphabet[c-'a']++;
+        for(char c : t.toCharArray()) alphabet[c-'a']--;
+
+        for(int i:alphabet) if(i!=0) return false;
+        return true;
+    }
+
+
+
+
+public int firstUniqChar(String s) {
+        int[] freq = new int[26];
+        char[] chars = s.toCharArray();
+        for(char c : chars){
+            freq[c - 'a']++;
+        }
+        for(int i=0; i<chars.length; i++){
+            if(freq[chars[i] - 'a'] == 1)
+             return i;
+        }
+
+        return -1;
+    }
