@@ -1,0 +1,426 @@
+SESSION 6 – Arrays (1D & 2D) – Java Only
+
+Objective
+Efficiently store and process multiple values using Java arrays:
+- Declaration & initialization
+- Indexing & traversal
+- Avoid out-of-bounds/off-by-one errors
+- Use 2D arrays as matrices
+- Basic searching & aggregation
+
+1) Arrays in Java — Quick Primer
+- Fixed size & typed: int[], double[], String[], etc.
+- Default values:
+  - numeric: 0, 0.0
+  - boolean: false
+  - object references: null
+- Bounds: valid indices are 0..length-1
+- 2D arrays are arrays of arrays (can be jagged).
+
+2) 1D Arrays — Declaration & Initialization
+
+// Declaration + allocation
+int[] a = new int[5];         // [0, 0, 0, 0, 0]
+
+// Literal initialization
+int[] b = {10, 20, 30};
+
+// Fill with a value
+java.util.Arrays.fill(a, 7);  // a becomes [7, 7, 7, 7, 7]
+
+// Copying
+int[] c = java.util.Arrays.copyOf(b, b.length);         // deep copy of primitive array
+int[] d = java.util.Arrays.copyOf(b, 5);                // [10, 20, 30, 0, 0]
+
+Indexing & Traversal:
+
+int[] arr = {10, 20, 30, 40};
+// Access
+System.out.println(arr[0]);               // 10
+System.out.println(arr[arr.length - 1]);  // 40
+
+// Enhanced for (read-only iteration)
+for (int x : arr) {
+    System.out.println(x);
+}
+
+// Index-based (when you need indices)
+for (int i = 0; i < arr.length; i++) {
+    System.out.println(i + " -> " + arr[i]);
+}
+
+3) Common Mistakes (and Fixes)
+1. Out-of-bounds
+   Valid indices: 0..length-1.
+   int[] arr2 = {1, 2, 3};
+   // arr2[3]; // ArrayIndexOutOfBoundsException
+
+2. Off-by-one in loops
+   Use i < arr.length, not i <= arr.length.
+
+3. Null arrays
+   Check for arr != null before use if the array may be uninitialized.
+
+4. Mutating during enhanced-for
+   You can read elements, but cannot change the array structure (no reallocation).
+   When changing values, use index-based loops.
+
+5. 2D dimension confusion
+   - Rows: matrix.length
+   - Columns in row r: matrix[r].length
+   Jagged arrays mean each row can have different lengths—guard accordingly.
+
+4) 2D Arrays (Matrices) — Declaration & Initialization
+
+// Rectangular 3x4 matrix (all zeros)
+int[][] m = new int[3][4];
+
+// Literal rectangular
+int[][] m2 = {
+    {1, 2, 3, 4},
+    {5, 6, 7, 8},
+    {9,10,11,12}
+};
+
+// Jagged (rows with different lengths)
+int[][] jagged = new int[3][];
+jagged[0] = new int[2];  // [0, 0]
+jagged[1] = new int[4];  // [0, 0, 0, 0]
+jagged[2] = new int[3];  // [0, 0, 0]
+
+Traversal:
+for (int r = 0; r < m2.length; r++) {
+    for (int c = 0; c < m2[r].length; c++) {
+        System.out.println("m2[" + r + "][" + c + "] = " + m2[r][c]);
+    }
+}
+
+5) Utility Methods (1D & 2D)
+
+5.1 1D Aggregation & Search
+
+class ArrayUtils {
+    static int sum(int[] arr) {
+        int s = 0;
+        for (int x : arr) s += x;
+        return s;
+    }
+
+    static int min(int[] arr) {
+        if (arr.length == 0) throw new IllegalArgumentException("Empty array");
+        int mn = arr[0];
+        for (int x : arr) if (x < mn) mn = x;
+        return mn;
+    }
+
+    static int max(int[] arr) {
+        if (arr.length == 0) throw new IllegalArgumentException("Empty array");
+        int mx = arr[0];
+        for (int x : arr) if (x > mx) mx = x;
+        return mx;
+    }
+
+    static double average(int[] arr) {
+        return arr.length == 0 ? Double.NaN : sum(arr) * 1.0 / arr.length;
+    }
+
+    // Linear search: O(n)
+    static int linearSearch(int[] arr, int target) {
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] == target) return i;
+        }
+        return -1;
+    }
+
+    // Binary search (array must be sorted ascending)
+    static int binarySearch(int[] sorted, int target) {
+        return java.util.Arrays.binarySearch(sorted, target); // returns index or (-(insertionPoint) - 1)
+    }
+}
+
+5.2 2D Matrix Operations
+
+class MatrixUtils {
+    // Sum of all elements
+    static int totalSum(int[][] a) {
+        int s = 0;
+        for (int r = 0; r < a.length; r++)
+            for (int c = 0; c < a[r].length; c++)
+                s += a[r][c];
+        return s;
+    }
+
+    // Row sum
+    static int rowSum(int[][] a, int r) {
+        int s = 0;
+        for (int c = 0; c < a[r].length; c++) s += a[r][c];
+        return s;
+    }
+
+    // Column sum (guard jagged arrays)
+    static int colSum(int[][] a, int c) {
+        int s = 0;
+        for (int r = 0; r < a.length; r++) {
+            if (c < a[r].length) s += a[r][c];
+        }
+        return s;
+    }
+
+    // Primary diagonal (n x n)
+    static int primaryDiagonalSum(int[][] a) {
+        int n = a.length;
+        int s = 0;
+        for (int i = 0; i < n; i++) {
+            if (a[i].length != n) throw new IllegalArgumentException("Not square");
+            s += a[i][i];
+        }
+        return s;
+    }
+
+    // Secondary diagonal (n x n)
+    static int secondaryDiagonalSum(int[][] a) {
+        int n = a.length;
+        int s = 0;
+        for (int i = 0; i < n; i++) {
+            if (a[i].length != n) throw new IllegalArgumentException("Not square");
+            s += a[i][n - 1 - i];
+        }
+        return s;
+    }
+
+    // Transpose (rectangular)
+    static int[][] transpose(int[][] a) {
+        int rows = a.length;
+        int cols = a[0].length;
+        // Optional: validate rectangular
+        for (int r = 1; r < rows; r++)
+            if (a[r].length != cols) throw new IllegalArgumentException("Jagged input");
+        int[][] t = new int[cols][rows];
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+                t[c][r] = a[r][c];
+        return t;
+    }
+
+    // Matrix addition: A + B (same shape)
+    static int[][] add(int[][] A, int[][] B) {
+        int rows = A.length;
+        int cols = A[0].length;
+        for (int r = 0; r < rows; r++)
+            if (A[r].length != cols || B[r].length != cols || B.length != rows)
+                throw new IllegalArgumentException("Shape mismatch");
+        int[][] C = new int[rows][cols];
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+                C[r][c] = A[r][c] + B[r][c];
+        return C;
+    }
+
+    // Naïve matrix multiplication: C = A (m x n) * B (n x p)
+    static int[][] multiply(int[][] A, int[][] B) {
+        int m = A.length, n = A[0].length, p = B[0].length;
+        for (int r = 0; r < m; r++)
+            if (A[r].length != n) throw new IllegalArgumentException("A is jagged");
+        for (int r = 0; r < B.length; r++)
+            if (B[r].length != p) throw new IllegalArgumentException("B is jagged");
+        if (B.length != n) throw new IllegalArgumentException("Inner dims must match");
+
+        int[][] C = new int[m][p];
+        for (int i = 0; i < m; i++) {
+            for (int k = 0; k < p; k++) {
+                int sum = 0;
+                for (int j = 0; j < n; j++) sum += A[i][j] * B[j][k];
+                C[i][k] = sum;
+            }
+        }
+        return C;
+    }
+
+    // Contains target (2D linear search)
+    static boolean contains(int[][] a, int target) {
+        for (int r = 0; r < a.length; r++)
+            for (int c = 0; c < a[r].length; c++)
+                if (a[r][c] == target) return true;
+        return false;
+    }
+
+    // Max value with coordinates
+    static int[] maxWithIndex(int[][] a) {
+        if (a.length == 0) return new int[]{-1, -1, Integer.MIN_VALUE};
+        int bestR = -1, bestC = -1, bestVal = Integer.MIN_VALUE;
+        for (int r = 0; r < a.length; r++) {
+            for (int c = 0; c < a[r].length; c++) {
+                if (a[r][c] > bestVal) {
+                    bestVal = a[r][c];
+                    bestR = r; bestC = c;
+                }
+            }
+        }
+        return new int[]{bestR, bestC, bestVal}; // {row, col, value}
+    }
+
+    // Staircase search for matrix with rows & columns sorted ascending
+    // Time: O(rows + cols)
+    static int[] staircaseSearch(int[][] a, int target) {
+        int rows = a.length;
+        int cols = a[0].length;
+        for (int r = 1; r < rows; r++)
+            if (a[r].length != cols) throw new IllegalArgumentException("Jagged input");
+        int r = 0, c = cols - 1; // start from top-right
+        while (r < rows && c >= 0) {
+            if (a[r][c] == target) return new int[]{r, c};
+            if (a[r][c] > target) c--;
+            else r++;
+        }
+        return new int[]{-1, -1};
+    }
+}
+
+6) End-to-End Demo (ready to run)
+
+import java.util.Arrays;
+
+public class ArraysSessionDemo {
+    public static void main(String[] args) {
+        // 1D basics
+        int[] arr = {3, 7, 2, 9, 4};
+        System.out.println("arr = " + Arrays.toString(arr));
+        System.out.println("sum = " + ArrayUtils.sum(arr));
+        System.out.println("min = " + ArrayUtils.min(arr));
+        System.out.println("max = " + ArrayUtils.max(arr));
+        System.out.println("avg = " + ArrayUtils.average(arr));
+        System.out.println("index of 9 = " + ArrayUtils.linearSearch(arr, 9));
+
+        int[] sorted = Arrays.copyOf(arr, arr.length);
+        Arrays.sort(sorted);
+        System.out.println("sorted = " + Arrays.toString(sorted));
+        System.out.println("binarySearch 7 -> " + ArrayUtils.binarySearch(sorted, 7));
+
+        // 2D basics
+        int[][] M = {
+            {1, 2, 3, 4},
+            {5, 6, 7, 8},
+            {9,10,11,12}
+        };
+        System.out.println("totalSum(M) = " + MatrixUtils.totalSum(M));
+        System.out.println("rowSum(M,1) = " + MatrixUtils.rowSum(M, 1));
+        System.out.println("colSum(M,2) = " + MatrixUtils.colSum(M, 2));
+        System.out.println("primaryDiag (3x3 subset) = " + MatrixUtils.primaryDiagonalSum(
+            new int[][] { {1,2,3}, {4,5,6}, {7,8,9} }
+        ));
+        System.out.println("secondaryDiag (3x3 subset) = " + MatrixUtils.secondaryDiagonalSum(
+            new int[][] { {1,2,3}, {4,5,6}, {7,8,9} }
+        ));
+
+        int[][] T = MatrixUtils.transpose(M);
+        System.out.println("transpose(M) rows=" + T.length + " cols=" + T[0].length);
+
+        int[][] A = { {1,2}, {3,4} };
+        int[][] B = { {5,6}, {7,8} };
+        int[][] C = MatrixUtils.add(A, B);
+        System.out.println("A + B = " + Arrays.deepToString(C));
+
+        int[][] X = { {1,2,3}, {4,5,6} };      // 2x3
+        int[][] Y = { {7,8}, {9,10}, {11,12} }; // 3x2
+        int[][] Z = MatrixUtils.multiply(X, Y); // 2x2
+        System.out.println("X * Y = " + Arrays.deepToString(Z));
+
+        int[][] sortedMatrix = {
+            {1, 3, 5, 7},
+            {8, 9, 10, 12},
+            {13,15,16,18}
+        };
+        System.out.println("contains 10? " + MatrixUtils.contains(sortedMatrix, 10));
+        System.out.println("staircaseSearch 15 -> " + Arrays.toString(MatrixUtils.staircaseSearch(sortedMatrix, 15)));
+        System.out.println("maxWithIndex -> " + Arrays.toString(MatrixUtils.maxWithIndex(sortedMatrix)));
+    }
+}
+
+// ---- Utility classes (put below or in separate files) ----
+
+class ArrayUtils {
+    static int sum(int[] arr) { int s = 0; for (int x : arr) s += x; return s; }
+    static int min(int[] arr) { if (arr.length==0) throw new IllegalArgumentException("Empty"); int mn=arr[0]; for(int x:arr) if(x<mn) mn=x; return mn; }
+    static int max(int[] arr) { if (arr.length==0) throw new IllegalArgumentException("Empty"); int mx=arr[0]; for(int x:arr) if(x>mx) mx=x; return mx; }
+    static double average(int[] arr) { return arr.length==0 ? Double.NaN : sum(arr)*1.0/arr.length; }
+    static int linearSearch(int[] arr, int target) { for(int i=0;i<arr.length;i++) if(arr[i]==target) return i; return -1; }
+    static int binarySearch(int[] sorted, int target) { return java.util.Arrays.binarySearch(sorted, target); }
+}
+
+class MatrixUtils {
+    static int totalSum(int[][] a) { int s=0; for(int r=0;r<a.length;r++) for(int c=0;c<a[r].length;c++) s+=a[r][c]; return s; }
+    static int rowSum(int[][] a, int r) { int s=0; for(int c=0;c<a[r].length;c++) s+=a[r][c]; return s; }
+    static int colSum(int[][] a, int c) { int s=0; for(int r=0;r<a.length;r++) if(c<a[r].length) s+=a[r][c]; return s; }
+    static int primaryDiagonalSum(int[][] a) { int n=a.length,s=0; for(int i=0;i<n;i++){ if(a[i].length!=n) throw new IllegalArgumentException("Not square"); s+=a[i][i]; } return s; }
+    static int secondaryDiagonalSum(int[][] a) { int n=a.length,s=0; for(int i=0;i<n;i++){ if(a[i].length!=n) throw new IllegalArgumentException("Not square"); s+=a[i][n-1-i]; } return s; }
+    static int[][] transpose(int[][] a) { int rows=a.length, cols=a[0].length; for(int r=1;r<rows;r++) if(a[r].length!=cols) throw new IllegalArgumentException("Jagged"); int[][] t=new int[cols][rows]; for(int r=0;r<rows;r++) for(int c=0;c<cols;c++) t[c][r]=a[r][c]; return t; }
+    static int[][] add(int[][] A, int[][] B) { int rows=A.length, cols=A[0].length; if(B.length!=rows) throw new IllegalArgumentException("Shape mismatch"); for(int r=0;r<rows;r++) if(A[r].length!=cols || B[r].length!=cols) throw new IllegalArgumentException("Shape mismatch"); int[][] C=new int[rows][cols]; for(int r=0;r<rows;r++) for(int c=0;c<cols;c++) C[r][c]=A[r][c]+B[r][c]; return C; }
+    static int[][] multiply(int[][] A, int[][] B) { int m=A.length,n=A[0].length,p=B[0].length; for(int r=0;r<m;r++) if(A[r].length!=n) throw new IllegalArgumentException("A jagged"); for(int r=0;r<B.length;r++) if(B[r].length!=p) throw new IllegalArgumentException("B jagged"); if(B.length!=n) throw new IllegalArgumentException("Inner dims"); int[][] C=new int[m][p]; for(int i=0;i<m;i++) for(int k=0;k<p;k++){ int sum=0; for(int j=0;j<n;j++) sum+=A[i][j]*B[j][k]; C[i][k]=sum; } return C; }
+    static boolean contains(int[][] a, int target) { for(int r=0;r<a.length;r++) for(int c=0;c<a[r].length;c++) if(a[r][c]==target) return true; return false; }
+    static int[] maxWithIndex(int[][] a) { int br=-1, bc=-1, bv=Integer.MIN_VALUE; for(int r=0;r<a.length;r++) for(int c=0;c<a[r].length;c++) if(a[r][c]>bv){ bv=a[r][c]; br=r; bc=c; } return new int[]{br, bc, bv}; }
+    static int[] staircaseSearch(int[][] a, int target) { int rows=a.length, cols=a[0].length; for(int r=1;r<rows;r++) if(a[r].length!=cols) throw new IllegalArgumentException("Jagged"); int r=0,c=cols-1; while(r<rows && c>=0){ if(a[r][c]==target) return new int[]{r,c}; if(a[r][c]>target) c--; else r++; } return new int[]{-1,-1}; }
+}
+
+7) Complexity Cheatsheet
+- 1D traversal/search: O(n)
+- 2D traversal/search: O(rows * cols)
+- Binary search (sorted 1D): O(log n)
+- Staircase search (sorted 2D): O(rows + cols)
+- Matrix multiplication (naïve): O(m * n * p)
+
+8) Practice Exercises (Java)
+1. Count evens (1D)
+   Input: int[] arr = {1,2,4,7} -> Output: 2
+   Skeleton:
+   static int countEvens(int[] arr) {
+       int cnt = 0;
+       for (int x : arr) if (x % 2 == 0) cnt++;
+       return cnt;
+   }
+
+2. Row sums (2D)
+   Input:
+   int[][] M = {
+     {1,2,3},
+     {4,5,6}
+   };
+   Output: [6, 15]
+   Skeleton:
+   static int[] rowSums(int[][] M) {
+       int[] out = new int[M.length];
+       for (int r = 0; r < M.length; r++) {
+           int s = 0;
+           for (int c = 0; c < M[r].length; c++) s += M[r][c];
+           out[r] = s;
+       }
+       return out;
+   }
+
+3. Max value & coordinates (2D)
+   Return (row, col, value) using MatrixUtils.maxWithIndex.
+
+4. Transpose
+   Implement MatrixUtils.transpose and verify dimensions change r×c -> c×r.
+
+5. Secondary diagonal sum
+   For n×n matrix, compute sum of a[i][n-1-i].
+
+6. Matrix addition
+   Implement MatrixUtils.add(A,B) with shape checks.
+
+7. Staircase search
+   Implement and test on sorted rows & columns.
+
+9) Quick Quiz
+1. Valid indices for an array of length n?
+2. How do you get the number of rows in a 2D array?
+3. How do you get the number of columns in row r?
+4. What exception is thrown for arr[arr.length]?
+5. Time complexity of naïve 2D search?
+
+Answers:
+1) 0..n-1
+2) matrix.length
+3) matrix[r].length
+4) ArrayIndexOutOfBoundsException
+5) O(rows * cols)
